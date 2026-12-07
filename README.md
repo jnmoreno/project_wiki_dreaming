@@ -28,6 +28,7 @@
 - [Getting started](#-getting-started)
 - [Usage](#-usage)
 - [Project structure](#-project-structure)
+- [Inspiration](#-inspiration)
 
 ---
 
@@ -40,6 +41,8 @@ Instead of retrieving chunks from a vector store on every question, as tradition
 - **Readable and auditable**: every page is a plain `.md` file you can open, edit and version.
 - **Traceable**: the LLM is instructed to cite the source of each piece of information (`(source: file.md)`), and the original text is kept untouched in `raw/`.
 - **Navigable as a graph**: pages are connected through `[[wikilinks]]`, compatible with Obsidian.
+
+The design builds on Andrej Karpathy's **LLM Wiki** pattern and on Anthropic's **Dreams** for agent memory. See [Inspiration](#-inspiration).
 
 ## 🧠 Why "Dreaming"
 
@@ -336,3 +339,15 @@ project_wiki_dreaming/
 ```
 
 The `input/`, `raw/` and `wiki/` folders are created automatically on first run if missing. This repo ships with a sample knowledge base on software quality: the source notes in `raw/` and the wiki the LLM generated from them in `wiki/`. `input/` is kept empty with a `.gitkeep`.
+
+## 📚 Inspiration
+
+This project combines two ideas:
+
+| Source | What it proposes | Where it shows up here |
+|---|---|---|
+| [**LLM Wiki**](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f), by Andrej Karpathy | Instead of RAG over raw documents on every query, an LLM incrementally builds and maintains a persistent, interlinked Markdown wiki: immutable raw sources, an LLM-owned wiki, and the operations *ingest*, *query* and *lint* | The `raw/` → `wiki/` split, ingestion that extends existing pages, `[[wikilinks]]`, source citations, querying and the deterministic lint |
+| [**Dreams**](https://platform.claude.com/docs/en/managed-agents/dreams), Claude Platform docs (Anthropic) | An asynchronous job that reviews an agent's memory store and past sessions, merges duplicates, replaces stale or contradicted entries with the latest value and surfaces new insights | The Dreaming cycle: resolving contradictions (keeping the latest fact), merging duplicate pages and fixing links |
+| [**Memory and dreaming for self-learning agents**](https://www.youtube.com/watch?v=RtywqDFBYnQ), Anthropic (video) | Memory as a primitive for agents that keep learning over long horizons, and dreaming as an out-of-band batch process that finds patterns in recent sessions and updates memory | The idea of consolidation as a separate maintenance pass, outside the ingest and query flow |
+
+Dreaming Wiki is an independent project, not affiliated with Anthropic or Andrej Karpathy.
