@@ -27,7 +27,7 @@ def record_telemetry_event(operation, target, duration_seconds, input_tokens, ou
 
 
 # Deterministic lint (ZERO token cost):
-#    Checks for broken [[...]] links, broken citations (source: ...) and orphan pages.
+#    Checks for broken [[...]] links, broken citations (fonte:/source: ...) and orphan pages.
 def audit_wiki_integrity():
     pages = storage.read_all_wiki_pages()
     raw_files = set(os.listdir(storage.RAW_FOLDER)) if os.path.exists(storage.RAW_FOLDER) else set()
@@ -51,8 +51,8 @@ def audit_wiki_integrity():
             if clean_link not in valid_names:
                 broken_links.append(f"In '{file_name}': broken link [[{link}]]")
 
-        # 2. Find source citations (source: file.md)
-        found_citations = re.findall(r"\(source:\s*([^\)]+)\)", content)
+        # 2. Find source citations (fonte: file.md) or (source: file.md)
+        found_citations = re.findall(r"\((?:fonte|source):\s*([^\)]+)\)", content, re.IGNORECASE)
         for source in found_citations:
             clean_source = source.strip()
             if clean_source not in raw_files:
