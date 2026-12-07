@@ -3,6 +3,7 @@ import os
 import re
 from datetime import datetime
 import storage
+import citations
 
 METRICS_FILE = "wiki/metrics.jsonl"
 
@@ -39,6 +40,7 @@ def audit_wiki_integrity():
 
     broken_links = []
     broken_citations = []
+    total_citations = 0
     referenced_pages = set()
 
     for file_name, content in pages.items():
@@ -52,9 +54,9 @@ def audit_wiki_integrity():
                 broken_links.append(f"In '{file_name}': broken link [[{link}]]")
 
         # 2. Find source citations (fonte: file.md) or (source: file.md)
-        found_citations = re.findall(r"\((?:fonte|source):\s*([^\)]+)\)", content, re.IGNORECASE)
-        for source in found_citations:
-            clean_source = source.strip()
+        found_citations = citations.find_citations(content)
+        total_citations += len(found_citations)
+        for clean_source in found_citations:
             if clean_source not in raw_files:
                 broken_citations.append(f"In '{file_name}': missing source '{clean_source}'")
 
@@ -67,6 +69,7 @@ def audit_wiki_integrity():
     return {
         "total_pages": len(pages),
         "broken_links": broken_links,
+        "total_citations": total_citations,
         "broken_citations": broken_citations,
         "orphan_pages": orphan_pages,
     }
@@ -104,6 +107,10 @@ def generate_monitoring_report():
     for error in lint["broken_links"]:
         print(f"    * {error}")
 
+    print(f"- Citations found:         {lint['total_citations']}")
+    if lint["total_pages"] > 0 and lint["total_citations"] == 0:
+        print("    ! WARNING: the wiki has pages but no citations were found.")
+        print("      Check that the citation format matches citations.py.")
     print(f"- Broken citations:        {len(lint['broken_citations'])}")
     for error in lint["broken_citations"]:
         print(f"    * {error}")

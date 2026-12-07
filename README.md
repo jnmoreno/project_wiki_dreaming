@@ -223,7 +223,8 @@ Menu option **6** opens a dashboard with three sections:
 Regex-only, no LLM calls:
 
 - **Broken links**: `[[x]]` where `x.md` doesn't exist.
-- **Broken citations**: `(source: y.md)` where `y.md` isn't in `raw/`.
+- **Citations found**: every `(source: y.md)` or `(fonte: y.md)`, case-insensitive. If the wiki has pages but zero citations, the dashboard shows a warning, since that usually means the citation format drifted.
+- **Broken citations**: a citation where `y.md` isn't in `raw/`.
 - **Orphan pages**: pages no `[[link]]` points to (links in `index.md` don't count).
 
 This lint acts as an independent check on the LLM's work. For example, it lets you confirm whether Dreaming actually fixed the links.
@@ -285,6 +286,17 @@ Edit `.env`:
 GEMINI_API_KEY=your-key-here
 ```
 
+### Running the tests
+
+The tests don't call the LLM and need no API key.
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+They include a contract test that fails if the citation format in the ingestion prompt and the one the lint looks for ever drift apart. Both come from `citations.py`.
+
 ## 🕹 Usage
 
 ```bash
@@ -328,7 +340,10 @@ project_wiki_dreaming/
 ├── dreaming_engine.py    # Memory consolidation cycle
 ├── storage.py            # I/O layer (input/, raw/, wiki/)
 ├── observability.py      # Telemetry, graph lint and dashboard
+├── citations.py          # Citation format shared by the prompt and the lint
 ├── requirements.txt
+├── requirements-dev.txt  # Adds pytest
+├── tests/                # pytest suite (citations and lint)
 ├── .env.example
 │
 ├── input/                # (generated) queue of files to ingest
