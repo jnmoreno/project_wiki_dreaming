@@ -1,0 +1,22 @@
+# Secrets
+.env
+
+# Virtual environments
+.venv/
+.venv-1/
+source/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Personal data (generated at runtime by storage.init_folders)
+input/
+raw/
+wiki/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
