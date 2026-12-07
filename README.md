@@ -68,51 +68,37 @@ The **Dreaming cycle** is a maintenance pass that reviews the whole knowledge ba
 
 ## 🏗 Architecture
 
-Arrows show the direction of data flow.
-
 ```mermaid
-flowchart LR
-    subgraph Input
-        A[input/*.txt, *.md]
-        B[Manual note]
-    end
+flowchart TB
+    U([User]) --> MAIN[main.py<br/>console menu]
 
-    MAIN[main.py<br/>console menu]
+    MAIN -->|options 1-5| ENG
+    MAIN -->|option 6| O
 
-    subgraph Engines
-        W[wiki_engine.py<br/>ingest_source]
-        Q[wiki_engine.py<br/>query_wiki]
+    subgraph ENG[Engines]
+        direction LR
+        W[wiki_engine.py<br/>ingest_source · query_wiki]
         D[dreaming_engine.py<br/>run_dreaming]
     end
 
-    ST[storage.py<br/>file I/O layer]
-    O[observability.py<br/>telemetry + lint]
-    LLM{{Google Gemini<br/>via OpenAI-compatible API}}
+    ENG <-->|prompt / JSON| LLM{{Google Gemini<br/>OpenAI-compatible API}}
+    ENG <-->|read / write| ST[storage.py<br/>file I/O layer]
+    ENG -->|telemetry events| O[observability.py<br/>telemetry + lint]
 
     subgraph FS[File system]
-        R[(raw/<br/>original sources)]
-        K[(wiki/*.md<br/>pages)]
-        I[(index.md + log.md)]
-        M[(metrics.jsonl)]
+        direction LR
+        IN[(input/)]
+        R[(raw/)]
+        K[(wiki/<br/>pages · index.md · log.md)]
+        M[(wiki/metrics.jsonl)]
     end
 
-    A --> ST
-    ST -->|input files| MAIN
-    B --> MAIN
-    MAIN --> W & Q & D
-    MAIN -->|option 6| O
-
-    W & Q & D <--> LLM
-    W & Q & D <--> ST
-
-    ST --> R
+    ST <--> IN
+    ST -->|write only| R
     ST <--> K
-    ST <--> I
-
-    W & Q & D -->|telemetry events| O
+    O -->|reads pages via storage| ST
+    O -.->|reads directly| R
     O <-->|append / aggregate| M
-    ST -->|wiki pages| O
-    R -.->|direct read: lint + sizes| O
 ```
 
 The project follows a simple separation of concerns:
