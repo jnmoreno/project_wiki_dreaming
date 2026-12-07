@@ -11,6 +11,7 @@
 ![Markdown](https://img.shields.io/badge/Markdown-knowledge%20base-000000?style=for-the-badge&logo=markdown&logoColor=white)
 ![Obsidian](https://img.shields.io/badge/Obsidian-compatible-7C3AED?style=for-the-badge&logo=obsidian&logoColor=white)
 ![dotenv](https://img.shields.io/badge/python--dotenv-config-ECD53F?style=for-the-badge&logo=dotenv&logoColor=black)
+![License: MIT](https://img.shields.io/badge/License-MIT-2EA043?style=for-the-badge)
 
 </div>
 
@@ -29,6 +30,7 @@
 - [Usage](#-usage)
 - [Project structure](#-project-structure)
 - [Inspiration](#-inspiration)
+- [License](#-license)
 
 ---
 
@@ -351,3 +353,7 @@ This project combines two ideas:
 | [**Memory and dreaming for self-learning agents**](https://www.youtube.com/watch?v=RtywqDFBYnQ), Anthropic (video) | Memory as a primitive for agents that keep learning over long horizons, and dreaming as an out-of-band batch process that finds patterns in recent sessions and updates memory | The idea of consolidation as a separate maintenance pass, outside the ingest and query flow |
 
 Dreaming Wiki is an independent project, not affiliated with Anthropic or Andrej Karpathy.
+
+## 📄 License
+
+Released under the [MIT License](LICENSE). You are free to use, modify and distribute this project, as long as the copyright notice is kept.
