@@ -68,6 +68,8 @@ The **Dreaming cycle** is a maintenance pass that reviews the whole knowledge ba
 
 ## 🏗 Architecture
 
+Arrows show the direction of data flow.
+
 ```mermaid
 flowchart LR
     subgraph Input
@@ -75,47 +77,50 @@ flowchart LR
         B[Manual note]
     end
 
+    MAIN[main.py<br/>console menu]
+
     subgraph Engines
         W[wiki_engine.py<br/>ingest_source]
         Q[wiki_engine.py<br/>query_wiki]
         D[dreaming_engine.py<br/>run_dreaming]
     end
 
-    subgraph Storage
+    ST[storage.py<br/>file I/O layer]
+    O[observability.py<br/>telemetry + lint]
+    LLM{{Google Gemini<br/>via OpenAI-compatible API}}
+
+    subgraph FS[File system]
         R[(raw/<br/>original sources)]
-        K[(wiki/<br/>.md pages)]
+        K[(wiki/*.md<br/>pages)]
         I[(index.md + log.md)]
         M[(metrics.jsonl)]
     end
 
-    LLM{{Google Gemini<br/>via OpenAI-compatible API}}
+    A --> ST
+    ST -->|input files| MAIN
+    B --> MAIN
+    MAIN --> W & Q & D
+    MAIN -->|option 6| O
 
-    A --> W
-    B --> W
-    W --> R
-    W <--> LLM
-    W --> K
-    W --> I
-    Q <--> LLM
-    Q --> I
-    K --> Q
-    I --> Q
-    D <--> LLM
-    K --> D
-    D --> K
-    D --> I
-    W & Q & D --> M
-    O[observability.py] --> M
-    O --> K
-    O --> R
+    W & Q & D <--> LLM
+    W & Q & D <--> ST
+
+    ST --> R
+    ST <--> K
+    ST <--> I
+
+    W & Q & D -->|telemetry events| O
+    O <-->|append / aggregate| M
+    ST -->|wiki pages| O
+    R -.->|direct read: lint + sizes| O
 ```
 
 The project follows a simple separation of concerns:
 
-- **`main.py`**: presentation layer (console menu).
-- **`wiki_engine.py` / `dreaming_engine.py`**: business logic and LLM call orchestration.
+- **`main.py`**: presentation layer (console menu). Reads batch files from `input/` through `storage.py`.
+- **`wiki_engine.py` / `dreaming_engine.py`**: business logic and LLM call orchestration. All file access goes through `storage.py`; telemetry goes through `observability.py`.
 - **`storage.py`**: I/O layer for `input/`, `raw/` and `wiki/` (pages, index and log).
-- **`observability.py`**: telemetry and auditing, no LLM dependency. Reads and writes `wiki/metrics.jsonl` directly.
+- **`observability.py`**: telemetry and auditing, no LLM dependency. Reads wiki pages through `storage.py`, but reads `raw/` and reads/writes `wiki/metrics.jsonl` directly.
 
 ### LLM contract
 
@@ -148,14 +153,17 @@ sequenceDiagram
     participant E as wiki_engine
     participant S as storage
     participant L as Gemini
+    participant O as observability
 
     U->>E: new source (name + text)
-    E->>S: save original text to raw/
-    E->>S: read index.md + all pages
+    E->>S: save_raw_source() → raw/{name}.md
+    E->>S: read_index() + read_all_wiki_pages()
+    S-->>E: index.md + all pages
     E->>L: prompt (index + pages + new source + rules)
     L-->>E: JSON {updated_pages, new_index, log_summary}
-    E->>S: write pages, index and log
-    E->>S: record telemetry
+    E->>S: save_wiki_page() / save_index() / write_log("INGEST")
+    E->>O: record_telemetry_event("INGEST")
+    O->>O: append to metrics.jsonl
 ```
 
 Rules given to the model:
@@ -174,16 +182,24 @@ Querying uses **index-guided retrieval**, in two LLM calls:
 sequenceDiagram
     participant U as User
     participant E as wiki_engine
+    participant S as storage
     participant L as Gemini
+    participant O as observability
 
     U->>E: question
+    E->>S: read_index()
+    S-->>E: index.md
     E->>L: Step 1: index + question
     L-->>E: {"files": ["a.md", "b.md"]}
-    E->>E: filter the selected pages
+    E->>S: read_all_wiki_pages()
+    S-->>E: all pages
+    E->>E: keep only the selected pages
     E->>L: Step 2: selected pages + question
     L-->>E: answer with citations
-    E-->>U: answer + savings receipt
-    E->>E: append the question to log.md
+    E->>O: record_telemetry_event("QUERY", savings %)
+    O->>O: append to metrics.jsonl
+    E->>S: write_log("QUERY")
+    E-->>U: answer (receipt printed to console)
 ```
 
 The model never needs the whole wiki to answer a question: only the pages picked in step 1 go into the step 2 prompt. At the end, the console prints a receipt:
