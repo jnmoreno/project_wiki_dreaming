@@ -335,4 +335,4 @@ project_wiki_dreaming/
     └── *.md              #   topic pages
 ```
 
-The `input/`, `raw/` and `wiki/` folders are created automatically on first run and are git-ignored, since they contain personal data.
+The `input/`, `raw/` and `wiki/` folders are created automatically on first run. `raw/` ships with sample notes on software quality, and `input/` is kept empty with a `.gitkeep`; `wiki/` is git-ignored.

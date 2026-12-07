@@ -11,9 +11,7 @@ venv/
 __pycache__/
 *.py[cod]
 
-# Personal data (generated at runtime by storage.init_folders)
-input/
-raw/
+# Generated knowledge base (created at runtime by storage.init_folders)
 wiki/
 
 # OS / editor
