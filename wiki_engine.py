@@ -4,6 +4,7 @@ from openai import OpenAI
 import storage
 import time
 import observability
+import citations
 
 client = OpenAI(
     api_key=os.getenv("GEMINI_API_KEY"),
@@ -38,7 +39,7 @@ def ingest_source(source_name, raw_content):
     RULES:
     1. Extend existing pages if the subject already exists; only create new pages for new entities or projects (use snake_case.md).
     2. Use [[page_name]] to create links between pages.
-    3. Cite the origin in the text: (source: {source_name}.md).
+    3. Cite the origin in the text: {citations.format_citation(source_name)}.
     4. Return ONLY valid JSON with this structure:
     {{
         "updated_pages": {{"file_name.md": "full markdown content"}},
