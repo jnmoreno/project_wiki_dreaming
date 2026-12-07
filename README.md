@@ -335,4 +335,4 @@ project_wiki_dreaming/
     └── *.md              #   topic pages
 ```
 
-The `input/`, `raw/` and `wiki/` folders are created automatically on first run. `raw/` ships with sample notes on software quality, and `input/` is kept empty with a `.gitkeep`; `wiki/` is git-ignored.
+The `input/`, `raw/` and `wiki/` folders are created automatically on first run if missing. This repo ships with a sample knowledge base on software quality: the source notes in `raw/` and the wiki the LLM generated from them in `wiki/`. `input/` is kept empty with a `.gitkeep`.

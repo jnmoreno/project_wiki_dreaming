@@ -11,9 +11,6 @@ venv/
 __pycache__/
 *.py[cod]
 
-# Generated knowledge base (created at runtime by storage.init_folders)
-wiki/
-
 # OS / editor
 .DS_Store
 .vscode/
